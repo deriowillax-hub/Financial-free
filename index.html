@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B071E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Financial Freedom" />
+  <title>Financial Freedom</title>
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="assets/css/variables.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/screens.css" />
+
+  <!-- CDN Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- JS: load order matters -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/auth.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SPLASH SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="splash-screen">
+  <div class="splash-logo-wrap float-anim">
+    <div class="splash-logo-glow"></div>
+    <div class="splash-logo-ring">
+      <img src="assets/img/logo.png" alt="Financial Freedom"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--color-primary);display:none">account_balance</span>
+    </div>
+  </div>
+  <p class="t-label" style="color:var(--color-text-muted);letter-spacing:0.14em;margin-top:var(--space-md)">FINANCIAL FREEDOM</p>
+  <div class="splash-dots">
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     AUTH SCREEN  (landing / login / signup / forgot)
+═══════════════════════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-arch"></div>
+
+  <!-- ── Landing ── -->
+  <div id="auth-landing">
+    <div class="auth-logo-wrap float-anim">
+      <div class="auth-logo-glow"></div>
+      <div class="auth-logo-ring">
+        <img src="assets/img/logo.png" alt="Financial Freedom"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <span class="material-symbols-outlined" style="font-size:48px;color:var(--color-primary);display:none">account_balance</span>
+      </div>
+    </div>
+    <h1 class="t-display shimmer-text">Financial Freedom</h1>
+    <p class="auth-tagline">Most people spectate their financial lives.<br>You are about to stop doing that.</p>
+    <div class="auth-cta-stack">
+      <button class="btn-primary" onclick="showAuthScreen('login')">
+        <span class="material-symbols-outlined" style="font-size:18px">lock_open</span>
+        Log In
+      </button>
+      <button class="btn-secondary" onclick="showAuthScreen('signup')">
+        <span class="material-symbols-outlined" style="font-size:18px">person_add</span>
+        Create Account
+      </button>
+    </div>
+    <p class="auth-footer-note">Your data is encrypted and private. Financial Freedom never sells your information.</p>
+  </div>
+
+  <!-- ── Login ── -->
+  <div id="auth-login" class="auth-view">
+    <button class="btn-back" onclick="showAuthScreen('splash')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </button>
+    <h2 class="auth-form-title">Welcome back</h2>
+    <p class="auth-form-sub">Log in to your Financial Freedom account</p>
+    <div class="glass-card auth-card">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="loginEmail" type="email" class="input-field" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Password</label>
+          <span class="form-label-link" onclick="showAuthScreen('forgot')">Forgot?</span>
+        </div>
+        <input id="loginPassword" type="password" class="input-field" placeholder="••••••••"
+               autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <div id="loginError" class="auth-error"></div>
+    </div>
+    <button id="loginBtn" class="btn-primary" onclick="doLogin()">
+      <span class="material-symbols-outlined" style="font-size:18px">login</span>
+      Log In
+    </button>
+    <p class="auth-switch">New here? <span onclick="showAuthScreen('signup')">Create account</span></p>
+  </div>
+
+  <!-- ── Sign Up ── -->
+  <div id="auth-signup" class="auth-view">
+    <button class="btn-back" onclick="showAuthScreen('splash')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </button>
+    <h2 class="auth-form-title">Start your journey</h2>
+    <p class="auth-form-sub">Create your Financial Freedom account</p>
+    <div class="glass-card auth-card">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input id="signupName" type="text" class="input-field" placeholder="Your name" autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input id="signupEmail" type="email" class="input-field" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="signupPassword" type="password" class="input-field" placeholder="Min. 6 characters"
+               autocomplete="new-password" onkeydown="if(event.key==='Enter')doSignup()" />
+      </div>
+      <div id="signupError" class="auth-error"></div>
+      <div id="signupSuccess" class="auth-success"></div>
+    </div>
+    <button id="signupBtn" class="btn-primary" onclick="doSignup()">
+      <span class="material-symbols-outlined" style="font-size:18px">person_add</span>
+      Create Account
+    </button>
+    <p class="auth-switch">Have an account? <span onclick="showAuthScreen('login')">Log in</span></p>
+  </div>
+
+  <!-- ── Forgot Password ── -->
+  <div id="auth-forgot" class="auth-view">
+    <button class="btn-back" onclick="showAuthScreen('login')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to login
+    </button>
+    <h2 class="auth-form-title">Reset password</h2>
+    <p class="auth-form-sub">We'll send a reset link to your email</p>
+    <div class="glass-card auth-card">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input id="forgotEmail" type="email" class="input-field" placeholder="you@example.com"
+               onkeydown="if(event.key==='Enter')doForgot()" />
+      </div>
+      <div id="forgotError" class="auth-error"></div>
+      <div id="forgotSuccess" class="auth-success"></div>
+    </div>
+    <button id="forgotBtn" class="btn-primary" onclick="doForgot()">
+      <span class="material-symbols-outlined" style="font-size:18px">send</span>
+      Send Reset Link
+    </button>
+  </div>
+</div><!-- /auth-screen -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     ONBOARDING SCREEN  (5 steps)
+═══════════════════════════════════════════════════════════ -->
+<div id="onboarding-screen">
+  <div class="onboard-progress">
+    <div class="onboard-dots">
+      <div class="onboard-dot active" id="onb-dot-1"></div>
+      <div class="onboard-dot" id="onb-dot-2"></div>
+      <div class="onboard-dot" id="onb-dot-3"></div>
+      <div class="onboard-dot" id="onb-dot-4"></div>
+      <div class="onboard-dot" id="onb-dot-5"></div>
+    </div>
+    <p class="onboard-step-label" id="onboardStepLabel">Step 1 of 5</p>
+  </div>
+
+  <!-- Step 1: Identity -->
+  <div id="onboard-step-1" class="onboard-step active">
+    <div class="onboard-emoji">🎯</div>
+    <h2 class="t-heading" style="margin-bottom:10px">What should we call you?</h2>
+    <p class="t-body c-secondary" style="margin-bottom:var(--space-xl)">
+      Most people spectate their financial lives. You are about to stop doing that.
+    </p>
+    <div class="glass-card p-lg" style="width:100%;margin-bottom:var(--space-lg)">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Your Alias</label>
+        <input id="onbName" type="text" class="input-field" placeholder="Fighter" autocomplete="off" />
+      </div>
+    </div>
+    <button class="btn-primary" onclick="onboardNext(1)">
+      Continue
+      <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+    </button>
+  </div>
+
+  <!-- Step 2: AI Personality -->
+  <div id="onboard-step-2" class="onboard-step">
+    <div class="onboard-emoji">🧠</div>
+    <h2 class="t-heading" style="margin-bottom:10px">How honest should we be?</h2>
+    <p class="t-body c-secondary" style="margin-bottom:var(--space-lg)">Choose how the AI coach talks to you.</p>
+    <div class="personality-grid" id="personalityGrid">
+      <div class="personality-card" data-val="gentle" onclick="selectPersonality(this)">
+        <span class="personality-icon">🌱</span>
+        <span class="personality-name">Gentle Coach</span>
+        <span class="personality-desc">Encouraging support with honest facts</span>
+      </div>
+      <div class="personality-card" data-val="standard" onclick="selectPersonality(this)">
+        <span class="personality-icon">⚖️</span>
+        <span class="personality-name">Standard</span>
+        <span class="personality-desc">Direct but not harsh</span>
+      </div>
+      <div class="personality-card active" data-val="strict" onclick="selectPersonality(this)">
+        <span class="personality-icon">🔥</span>
+        <span class="personality-name">Strict Disciplinarian</span>
+        <span class="personality-desc">Zero mercy. Every shilling counts.</span>
+      </div>
+      <div class="personality-card" data-val="drill" onclick="selectPersonality(this)">
+        <span class="personality-icon">💀</span>
+        <span class="personality-name">Drill Sergeant</span>
+        <span class="personality-desc">Military discipline. No excuses.</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-lg)">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="onboardBack(2)">Back</button>
+      <button class="btn-primary" onclick="onboardNext(2)">Continue <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Step 3: Income Goals -->
+  <div id="onboard-step-3" class="onboard-step">
+    <div class="onboard-emoji">📈</div>
+    <h2 class="t-heading" style="margin-bottom:10px">Set your income targets</h2>
+    <p class="t-body c-secondary" style="margin-bottom:var(--space-lg)">These drive your dashboard progress bars.</p>
+    <div class="glass-card p-lg" style="width:100%;margin-bottom:var(--space-lg)">
+      <div class="form-group">
+        <label class="form-label">Daily Income Target (TZS)</label>
+        <input id="onbDaily" type="number" class="input-field" placeholder="e.g. 30000" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Weekly Income Target (TZS)</label>
+        <input id="onbWeekly" type="number" class="input-field" placeholder="e.g. 200000" min="0" />
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Monthly Income Target (TZS)</label>
+        <input id="onbMonthly" type="number" class="input-field" placeholder="e.g. 800000" min="0" />
+      </div>
+    </div>
+    <div style="display:flex;gap:var(--space-sm)">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="onboardBack(3)">Back</button>
+      <button class="btn-primary" onclick="onboardNext(3)">Continue <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Step 4: First Wallet -->
+  <div id="onboard-step-4" class="onboard-step">
+    <div class="onboard-emoji">💳</div>
+    <h2 class="t-heading" style="margin-bottom:10px">Create your first wallet</h2>
+    <p class="t-body c-secondary" style="margin-bottom:var(--space-lg)">Where does your money live right now?</p>
+    <div class="glass-card p-lg" style="width:100%;margin-bottom:var(--space-lg)">
+      <div class="form-group">
+        <label class="form-label">Wallet Name</label>
+        <input id="onbWalletName" type="text" class="input-field" placeholder="e.g. CRDB, M-Pesa, Cash" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="onbWalletType" class="input-field">
+          <option value="bank">Bank Account</option>
+          <option value="mobile_money">Mobile Money</option>
+          <option value="cash">Cash</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Opening Balance (TZS)</label>
+        <input id="onbWalletBalance" type="number" class="input-field" placeholder="0" min="0" />
+      </div>
+    </div>
+    <div style="display:flex;gap:var(--space-sm)">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="onboardBack(4)">Back</button>
+      <button class="btn-primary" onclick="onboardNext(4)">Continue <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Step 5: Freedom Number -->
+  <div id="onboard-step-5" class="onboard-step">
+    <div class="onboard-emoji">🏆</div>
+    <h2 class="t-heading" style="margin-bottom:10px">Your Freedom Number</h2>
+    <p class="t-body c-secondary" style="margin-bottom:var(--space-lg)">
+      The total wealth you need to never work for money again.
+    </p>
+    <div class="glass-card p-lg" style="width:100%;margin-bottom:var(--space-sm)">
+      <div style="display:flex;gap:var(--space-sm);margin-bottom:var(--space-md)">
+        <button id="fnDirectBtn" class="tab-btn active" onclick="switchFnMode('direct')">Enter directly</button>
+        <button id="fnCalcBtn" class="tab-btn" onclick="switchFnMode('calc')">Calculate it</button>
+      </div>
+
+      <!-- Direct entry -->
+      <div id="fn-direct">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Freedom Number (TZS)</label>
+          <input id="onbFreedomDirect" type="number" class="input-field" placeholder="e.g. 500000000" min="0" />
+        </div>
+      </div>
+
+      <!-- Calculator -->
+      <div id="fn-calc" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Current Monthly Expenses (TZS)</label>
+          <input id="fnCurrentExp" type="number" class="input-field" placeholder="e.g. 500000" min="0"
+                 oninput="calcFreedomNumber()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Desired Monthly Expenses (TZS)</label>
+          <input id="fnDesiredExp" type="number" class="input-field" placeholder="e.g. 1000000" min="0"
+                 oninput="calcFreedomNumber()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Expected Investment Return (%/yr)</label>
+          <input id="fnReturnRate" type="number" class="input-field" placeholder="12" value="12" min="1" max="30"
+                 oninput="calcFreedomNumber()" />
+        </div>
+        <div id="fnResult" class="fn-result" style="display:none">
+          <p class="t-label c-muted" style="margin-bottom:4px">Your Freedom Number</p>
+          <p id="fnResultAmt" class="t-display c-primary"></p>
+          <p id="fnResultNote" class="t-small c-secondary" style="margin-top:4px"></p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-sm)">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="onboardBack(5)">Back</button>
+      <button id="onbFinishBtn" class="btn-success" onclick="finishOnboarding()">
+        <span class="material-symbols-outlined" style="font-size:18px">rocket_launch</span>
+        Launch Dashboard
+      </button>
+    </div>
+  </div>
+</div><!-- /onboarding-screen -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP SCREEN  (full shell)
+═══════════════════════════════════════════════════════════ -->
+<div id="app-screen">
+
+  <!-- ── Fixed Header ── -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="header-user">
+        <div class="user-avatar" id="userAvatar">F</div>
+        <div>
+          <p class="header-session" id="greetingDay">Session</p>
+          <p class="header-name" id="greetingUser">Fighter</p>
+        </div>
+      </div>
+      <span class="header-brand">Financial Freedom</span>
+      <div class="header-actions">
+        <button class="btn-icon" onclick="toggleBalanceVisibility()" title="Toggle balance">
+          <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="streakBadge" title="Streak">
+          <span style="font-size:13px">🔥</span>
+          <span id="streakCount" style="font-size:10px;font-weight:700">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ── -->
+  <main id="app-main">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="screen-dashboard" class="app-view active">
+
+      <!-- Offline status -->
+      <div id="offlineStatusBadge">
+        <span class="material-symbols-outlined" style="font-size:14px">cloud_off</span>
+        <span>Offline — data saved locally</span>
+      </div>
+
+      <!-- Consistency Widgets -->
+      <div class="widgets-row">
+        <div id="widgetTodayLog"></div>
+        <div id="widgetStreak"></div>
+      </div>
+      <div id="widgetWeekGrid" class="mb-md"></div>
+
+      <!-- Morning Briefing (AI) -->
+      <div id="morningBriefing" class="morning-briefing" style="display:none">
+        <div class="briefing-header">
+          <span class="material-symbols-outlined" style="font-size:18px;color:var(--color-primary)">psychology</span>
+          <span class="t-label c-primary">Morning Briefing</span>
+          <button class="btn-icon" style="width:28px;height:28px" onclick="document.getElementById('morningBriefing').style.display='none'">
+            <span class="material-symbols-outlined" style="font-size:14px">close</span>
+          </button>
+        </div>
+        <p id="briefingText" class="briefing-text"></p>
+      </div>
+
+      <!-- Net Worth Card -->
+      <div class="glass-card net-worth-card p-lg mb-md">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <p class="t-label c-muted mb-xs">Total Net Worth</p>
+            <p id="dashNetWorth" class="t-display c-primary">0 TZS</p>
+            <p id="dashNetWorthDelta" class="dash-delta" style="display:none"></p>
+          </div>
+          <div style="text-align:right">
+            <p class="t-label c-muted mb-xs">Survival Runway</p>
+            <p id="dashRunway" class="runway-indicator safe">— months</p>
+          </div>
+        </div>
+
+        <!-- Freedom Progress -->
+        <div style="margin-top:var(--space-md)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="t-label c-muted">Freedom Progress</span>
+            <span id="dashFreedomPct" class="t-small c-primary font-bold">0%</span>
+          </div>
+          <div class="freedom-progress-bar">
+            <div class="freedom-progress-fill" id="dashFreedomBar" style="width:0%"></div>
+            <div class="freedom-milestone" style="left:25%"></div>
+            <div class="freedom-milestone" style="left:50%"></div>
+            <div class="freedom-milestone" style="left:75%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span class="t-tiny c-muted">0</span>
+            <span id="dashFreedomTarget" class="t-tiny c-muted">100M TZS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month Stats Grid -->
+      <div class="month-grid mb-md">
+        <div class="glass-card p-md">
+          <p class="t-label c-muted mb-xs">Month Income</p>
+          <p id="dashMonthIncome" class="t-title c-success">0</p>
+        </div>
+        <div class="glass-card p-md">
+          <p class="t-label c-muted mb-xs">Leakage This Month</p>
+          <p id="dashMonthExpense" class="t-title c-danger">0</p>
+        </div>
+        <div class="glass-card p-md">
+          <p class="t-label c-muted mb-xs">Month Net</p>
+          <p id="dashMonthNet" class="t-title">0</p>
+        </div>
+      </div>
+
+      <!-- Bill Urgency Widget -->
+      <div id="billUrgencyWidget" class="notice-banner" style="display:none">
+        <span class="notice-icon">🗓️</span>
+        <div>
+          <p class="notice-title">Bills Due Soon</p>
+          <div id="billUrgencyList" class="notice-sub"></div>
+        </div>
+      </div>
+
+      <!-- Income Goals -->
+      <div class="glass-card p-md mb-md">
+        <div class="sec-hdr mb-sm">
+          <p class="sec-title">Income Goals</p>
+          <span class="sec-link" onclick="showView('settings')">Edit</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span class="t-small c-secondary">Daily</span>
+              <span id="dashDailyGoalTxt" class="t-small c-muted">0 / 0 TZS</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="dashDailyGoalBar" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span class="t-small c-secondary">Weekly</span>
+              <span id="dashWeeklyGoalTxt" class="t-small c-muted">0 / 0 TZS</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="dashWeeklyGoalBar" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span class="t-small c-secondary">Monthly</span>
+              <span id="dashMonthlyGoalTxt" class="t-small c-muted">0 / 0 TZS</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="dashMonthlyGoalBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wallets -->
+      <div class="glass-card mb-md">
+        <div class="sec-hdr p-md" style="padding-bottom:var(--space-xs)">
+          <p class="sec-title">Wallets</p>
+          <span class="sec-link" onclick="showView('tools');showTool('wallets')">Manage</span>
+        </div>
+        <div id="dashWalletList" class="wallet-list"></div>
+      </div>
+
+      <!-- Debt / Receivables -->
+      <div class="grid-2 mb-md">
+        <div class="glass-card p-md debt-card-owe">
+          <p class="t-label c-danger mb-xs">I Owe</p>
+          <p id="dashDebtOwe" class="t-title c-danger">0 TZS</p>
+          <p id="dashDebtOweCount" class="t-tiny c-muted" style="margin-top:3px">0 debts</p>
+        </div>
+        <div class="glass-card p-md debt-card-rec">
+          <p class="t-label c-success mb-xs">Owed to Me</p>
+          <p id="dashDebtRec" class="t-title c-success">0 TZS</p>
+          <p id="dashDebtRecCount" class="t-tiny c-muted" style="margin-top:3px">0 receivables</p>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="glass-card mb-md">
+        <div class="sec-hdr p-md" style="padding-bottom:var(--space-xs)">
+          <p class="sec-title">Recent Activity</p>
+          <span class="sec-link" onclick="showView('ledger')">See all</span>
+        </div>
+        <div id="dashRecentTx"></div>
+      </div>
+
+      <!-- Coach nudge -->
+      <div id="dashCoachNudge" class="glass-card p-md mb-md" style="display:none">
+        <div style="display:flex;align-items:flex-start;gap:var(--space-sm)">
+          <span style="font-size:22px">💬</span>
+          <div>
+            <p class="t-label c-primary mb-xs">Coach</p>
+            <p id="dashCoachText" class="t-small c-secondary" style="line-height:1.55"></p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /screen-dashboard -->
+
+
+    <!-- ══ LEDGER ══ -->
+    <div id="screen-ledger" class="app-view">
+      <div style="margin-bottom:var(--space-md)">
+        <h2 class="t-heading mb-xs">Ledger Logs</h2>
+        <p class="t-small c-secondary">Manual entry is intentional — feeling the transaction is how you change the behaviour.</p>
+      </div>
+
+      <div style="display:flex;gap:var(--space-sm);margin-bottom:var(--space-md)">
+        <button class="btn-primary" style="flex:1" onclick="openIncomeModal()">
+          <span class="material-symbols-outlined" style="font-size:16px">add</span> Income
+        </button>
+        <button class="btn-secondary" style="flex:1" onclick="openExpenseModal()">
+          <span class="material-symbols-outlined" style="font-size:16px">remove</span> Expense
+        </button>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="filter-tabs mb-md" id="ledgerTabs">
+        <button class="chip active" data-filter="all" onclick="filterLedger('all',this)">All</button>
+        <button class="chip" data-filter="income" onclick="filterLedger('income',this)">Income</button>
+        <button class="chip" data-filter="expense" onclick="filterLedger('expense',this)">Expenses</button>
+      </div>
+
+      <div id="ledgerList" class="glass-card"></div>
+    </div><!-- /screen-ledger -->
+
+
+    <!-- ══ ANALYTICS ══ -->
+    <div id="screen-analytics" class="app-view">
+      <h2 class="t-heading mb-md">Analytics</h2>
+
+      <!-- Time filter -->
+      <div class="filter-tabs mb-md" id="analyticsTabs">
+        <button class="chip active" onclick="setAnalyticsPeriod('3m',this)">3M</button>
+        <button class="chip" onclick="setAnalyticsPeriod('6m',this)">6M</button>
+        <button class="chip" onclick="setAnalyticsPeriod('1y',this)">1Y</button>
+      </div>
+
+      <!-- Income vs Expenses chart -->
+      <div class="glass-card p-md mb-md">
+        <p class="sec-title mb-sm">Income vs Expenses</p>
+        <div style="position:relative;height:200px"><canvas id="chartIncomeExpense"></canvas></div>
+      </div>
+
+      <!-- Where It Leaked -->
+      <div class="glass-card p-md mb-md">
+        <p class="sec-title mb-sm">Where It Leaked</p>
+        <div style="position:relative;height:200px"><canvas id="chartLeakage"></canvas></div>
+      </div>
+
+      <!-- Net Worth Progression -->
+      <div class="glass-card p-md mb-md">
+        <p class="sec-title mb-sm">Net Worth Progression</p>
+        <div style="position:relative;height:180px"><canvas id="chartNetWorth"></canvas></div>
+      </div>
+
+      <!-- Savings Rate -->
+      <div class="glass-card p-md mb-md">
+        <p class="sec-title mb-sm">Savings Rate Trend</p>
+        <div style="position:relative;height:160px"><canvas id="chartSavingsRate"></canvas></div>
+      </div>
+
+      <!-- Weekly Review -->
+      <div class="glass-card p-lg mb-md">
+        <p class="t-label c-muted mb-sm" style="letter-spacing:0.1em">WEEK IN REVIEW</p>
+        <p class="t-small c-secondary mb-md" style="font-style:italic">Your brutal financial weekly truth.</p>
+        <div class="grid-2 mb-md">
+          <div class="review-stat-card">
+            <p class="t-label c-muted mb-xs">Week Income</p>
+            <p id="reviewWeekIncome" class="t-title c-success">0</p>
+          </div>
+          <div class="review-stat-card">
+            <p class="t-label c-muted mb-xs">Leakage</p>
+            <p id="reviewWeekExpense" class="t-title c-danger">0</p>
+          </div>
+          <div class="review-stat-card">
+            <p class="t-label c-muted mb-xs">Week Net</p>
+            <p id="reviewWeekNet" class="t-title">0</p>
+          </div>
+          <div class="review-stat-card">
+            <p class="t-label c-muted mb-xs">Expense Ratio</p>
+            <p id="reviewExpenseRatio" class="t-title">0%</p>
+          </div>
+        </div>
+        <p class="sec-title mb-sm">Where Money Leaked</p>
+        <div id="reviewLeakageList"></div>
+      </div>
+
+      <!-- Daily Reflection -->
+      <div class="glass-card p-lg mb-md" id="reflectionCard">
+        <p class="t-label c-muted mb-sm" style="letter-spacing:0.1em">DAILY REFLECTION</p>
+        <p id="reflectionQuestion" class="t-body" style="font-family:var(--font-display);margin-bottom:var(--space-md);line-height:1.4"></p>
+        <div id="reflectionInputArea">
+          <textarea id="reflectionAnswer" class="reflection-textarea" rows="4"
+                    placeholder="Write honestly. Nobody's watching. This is for you."></textarea>
+          <div style="display:flex;align-items:center;gap:var(--space-sm);margin-top:var(--space-sm)">
+            <label class="form-label" style="margin-bottom:0;white-space:nowrap">Score 1–10</label>
+            <input id="reflectionScore" type="number" class="input-box" style="width:64px" min="1" max="10" placeholder="7" />
+            <button id="reflectionSaveBtn" class="btn-primary" style="flex:1" onclick="saveReflection()">Save</button>
+          </div>
+        </div>
+        <div id="reflectionReadOnly" style="display:none">
+          <div class="reflection-done-banner">
+            <span class="material-symbols-outlined" style="font-size:18px;color:var(--color-success)">check_circle</span>
+            <span class="t-small c-success">Reflection saved for today</span>
+          </div>
+          <p id="reflectionReadOnlyText" class="t-body c-secondary" style="margin-top:var(--space-sm)"></p>
+        </div>
+      </div>
+
+      <!-- Past Reflections -->
+      <div class="glass-card" id="pastReflectionsCard">
+        <div class="sec-hdr p-md" style="padding-bottom:var(--space-xs)">
+          <p class="sec-title">Past Reflections</p>
+        </div>
+        <div id="pastReflectionsList"></div>
+      </div>
+
+    </div><!-- /screen-analytics -->
+
+
+    <!-- ══ GOALS ══ -->
+    <div id="screen-goals" class="app-view">
+      <!-- Freedom Number Hero -->
+      <div class="glass-card p-lg mb-md freedom-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-sm)">
+          <div>
+            <p class="t-label c-muted mb-xs">Your Freedom Number</p>
+            <p id="goalsFreedomNum" class="t-display c-primary">0 TZS</p>
+          </div>
+          <button class="btn-icon" onclick="openModal('modal-freedom-edit')">
+            <span class="material-symbols-outlined" style="font-size:16px">edit</span>
+          </button>
+        </div>
+        <div class="freedom-progress-bar">
+          <div class="freedom-progress-fill" id="goalsFreedomBar" style="width:0%"></div>
+          <div class="freedom-milestone" style="left:25%"></div>
+          <div class="freedom-milestone" style="left:50%"></div>
+          <div class="freedom-milestone" style="left:75%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px">
+          <span id="goalsFreedomCurrent" class="t-small c-muted">0 TZS saved</span>
+          <span id="goalsFreedomPct" class="t-small c-primary font-bold">0%</span>
+        </div>
+      </div>
+
+      <!-- Goals list -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-sm)">
+        <h3 class="t-label c-muted" style="letter-spacing:0.08em">GOALS</h3>
+        <button class="btn-secondary btn-sm" onclick="openModal('modal-goal')">
+          <span class="material-symbols-outlined" style="font-size:14px">add</span> Add Goal
+        </button>
+      </div>
+      <div id="goalsList"></div>
+    </div><!-- /screen-goals -->
+
+
+    <!-- ══ TOOLS HUB ══ -->
+    <div id="screen-tools" class="app-view">
+      <h2 class="t-heading mb-md">Tools</h2>
+      <div class="tools-grid" id="toolsGrid">
+        <div class="glass-card tool-card" onclick="showTool('wallets')">
+          <div class="tool-icon-wrap" style="background:rgba(124,58,237,0.15)">
+            <span class="material-symbols-outlined" style="color:var(--color-primary-soft)">account_balance_wallet</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Wallets</p>
+          <p class="t-tiny c-muted">Manage accounts</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('debts')">
+          <div class="tool-icon-wrap" style="background:rgba(251,113,133,0.12)">
+            <span class="material-symbols-outlined" style="color:var(--color-danger)">credit_card</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Debts</p>
+          <p class="t-tiny c-muted">Track what you owe</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('bills')">
+          <div class="tool-icon-wrap" style="background:rgba(251,191,36,0.12)">
+            <span class="material-symbols-outlined" style="color:var(--color-warning)">receipt</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Bills</p>
+          <p class="t-tiny c-muted">Upcoming payments</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('assets')">
+          <div class="tool-icon-wrap" style="background:rgba(78,222,163,0.12)">
+            <span class="material-symbols-outlined" style="color:var(--color-success)">home</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Assets</p>
+          <p class="t-tiny c-muted">What you own</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('investments')">
+          <div class="tool-icon-wrap" style="background:rgba(124,58,237,0.15)">
+            <span class="material-symbols-outlined" style="color:var(--color-primary-soft)">trending_up</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Investments</p>
+          <p class="t-tiny c-muted">Portfolio tracker</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('emergency')">
+          <div class="tool-icon-wrap" style="background:rgba(251,191,36,0.12)">
+            <span class="material-symbols-outlined" style="color:var(--color-warning)">shield</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Emergency Buffer</p>
+          <p class="t-tiny c-muted">Survival runway</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('cashflow')">
+          <div class="tool-icon-wrap" style="background:rgba(78,222,163,0.12)">
+            <span class="material-symbols-outlined" style="color:var(--color-success)">waterfall_chart</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Cash Flow</p>
+          <p class="t-tiny c-muted">30-day forecast</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('freedom-calc')">
+          <div class="tool-icon-wrap" style="background:rgba(124,58,237,0.15)">
+            <span class="material-symbols-outlined" style="color:var(--color-primary-soft)">calculate</span>
+          </div>
+          <p class="t-small" style="font-weight:700">Freedom Calc</p>
+          <p class="t-tiny c-muted">Opportunity cost</p>
+        </div>
+        <div class="glass-card tool-card" onclick="showTool('recurring')" style="grid-column:span 2">
+          <div style="display:flex;align-items:center;gap:var(--space-sm)">
+            <div class="tool-icon-wrap" style="background:rgba(124,58,237,0.15);margin-bottom:0">
+              <span class="material-symbols-outlined" style="color:var(--color-primary-soft)">repeat</span>
+            </div>
+            <div style="text-align:left">
+              <p class="t-small" style="font-weight:700">Recurring Transactions</p>
+              <p class="t-tiny c-muted">Scheduled income & expenses</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Individual tool views (hidden sub-panels) -->
+      <div id="tool-wallets"     class="tool-panel" style="display:none"></div>
+      <div id="tool-debts"       class="tool-panel" style="display:none"></div>
+      <div id="tool-bills"       class="tool-panel" style="display:none"></div>
+      <div id="tool-assets"      class="tool-panel" style="display:none"></div>
+      <div id="tool-investments" class="tool-panel" style="display:none"></div>
+      <div id="tool-emergency"   class="tool-panel" style="display:none"></div>
+      <div id="tool-cashflow"    class="tool-panel" style="display:none"></div>
+      <div id="tool-freedom-calc"class="tool-panel" style="display:none"></div>
+      <div id="tool-recurring"   class="tool-panel" style="display:none"></div>
+    </div><!-- /screen-tools -->
+
+
+    <!-- ══ AI COACH ══ -->
+    <div id="screen-coach" class="app-view">
+      <div style="display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-md)">
+        <div class="tool-icon-wrap" style="background:rgba(124,58,237,0.2);margin-bottom:0;width:44px;height:44px">
+          <span class="material-symbols-outlined" style="color:var(--color-primary-soft);font-size:24px">psychology</span>
+        </div>
+        <div>
+          <h2 class="t-heading" style="line-height:1">AI Coach</h2>
+          <p id="coachPersonalityLabel" class="t-small c-muted">Strict Disciplinarian</p>
+        </div>
+      </div>
+
+      <!-- Chat window -->
+      <div class="glass-card mb-md" id="coachChatWindow" style="max-height:420px;overflow-y:auto;padding:var(--space-md)">
+        <div id="coachMessages">
+          <div class="coach-msg coach-msg-ai">
+            <p class="t-small">Ask me anything about your finances. I have full context on your transactions, goals, and patterns.</p>
+          </div>
+        </div>
+        <div id="coachTyping" style="display:none" class="coach-msg coach-msg-ai">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="coach-input-row">
+        <textarea id="coachInput" class="coach-textarea" rows="2" placeholder="Ask your coach..."></textarea>
+        <button id="coachSendBtn" class="btn-icon" style="width:44px;height:44px;background:var(--color-primary-btn);border:none"
+                onclick="sendCoachMessage()">
+          <span class="material-symbols-outlined" style="font-size:18px;color:white">send</span>
+        </button>
+      </div>
+
+      <!-- Quick prompts -->
+      <div class="filter-tabs" style="margin-top:var(--space-sm);flex-wrap:wrap;gap:6px">
+        <button class="chip" onclick="coachQuickPrompt('How am I doing this week?')">This week</button>
+        <button class="chip" onclick="coachQuickPrompt('What are my biggest spending patterns?')">Spending patterns</button>
+        <button class="chip" onclick="coachQuickPrompt('Am I on track for my freedom number?')">Freedom check</button>
+        <button class="chip" onclick="coachQuickPrompt('Give me a morning briefing')">Briefing</button>
+      </div>
+    </div><!-- /screen-coach -->
+
+
+    <!-- ══ SETTINGS ══ -->
+    <div id="screen-settings" class="app-view">
+      <h2 class="t-heading mb-md">Control Panel</h2>
+
+      <!-- Profile -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-md">Profile</p>
+        <div class="form-group">
+          <label class="form-label">Display Name</label>
+          <input id="settingPreferredName" type="text" class="input-field" placeholder="Fighter" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">AI Personality</label>
+          <select id="settingAiPersonality" class="input-field">
+            <option value="gentle">🌱 Gentle Coach</option>
+            <option value="standard">⚖️ Standard</option>
+            <option value="strict" selected>🔥 Strict Disciplinarian</option>
+            <option value="drill">💀 Drill Sergeant</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Currency</label>
+          <select id="settingCurrency" class="input-field">
+            <option value="TZS">TZS — Tanzanian Shilling</option>
+            <option value="KES">KES — Kenyan Shilling</option>
+            <option value="UGX">UGX — Ugandan Shilling</option>
+            <option value="NGN">NGN — Nigerian Naira</option>
+            <option value="ZMW">ZMW — Zambian Kwacha</option>
+            <option value="USD">USD — US Dollar</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Business Owner</label>
+          <div class="toggle-row">
+            <span class="t-small c-secondary">Enable business tracking features</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="settingBusinessOwner" onchange="toggleBusinessOwner()" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Income Goals -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-md">Income Goals</p>
+        <div class="form-group">
+          <label class="form-label">Daily Target</label>
+          <input id="settingDailyGoal" type="number" class="input-field" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Weekly Target</label>
+          <input id="settingWeeklyGoal" type="number" class="input-field" placeholder="0" min="0" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Monthly Target</label>
+          <input id="settingMonthlyGoal" type="number" class="input-field" placeholder="0" min="0" />
+        </div>
+      </div>
+
+      <!-- Bucket Allocations -->
+      <div class="glass-card p-lg mb-md">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-md)">
+          <p class="sec-title">Budget Buckets</p>
+          <span id="bucketTotalBadge" class="bucket-total-badge">100%</span>
+        </div>
+        <div id="bucketSliders"></div>
+        <div id="bucketWarning" class="auth-error" style="margin-top:var(--space-sm)">Buckets must total 100%</div>
+      </div>
+
+      <!-- Freedom & Emergency -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-md">Freedom & Safety</p>
+        <div class="form-group">
+          <label class="form-label">Freedom Number (TZS)</label>
+          <input id="settingTargetNetWorth" type="number" class="input-field" placeholder="100000000" min="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emergency Fund Target (months)</label>
+          <input id="settingEmergencyMonths" type="number" class="input-field" placeholder="6" min="1" max="24" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Opportunity Cost Threshold (TZS)</label>
+          <input id="settingOppThreshold" type="number" class="input-field" placeholder="50000" min="0" />
+        </div>
+      </div>
+
+      <!-- Joy Budget -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-md">Joy Budget</p>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Monthly Guilt-Free Allowance (TZS)</label>
+          <input id="settingJoyBudget" type="number" class="input-field" placeholder="0" min="0" />
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-md">Reminders</p>
+        <div id="notificationSettingsArea"></div>
+      </div>
+
+      <!-- App Lock -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-md">Security</p>
+        <div id="appLockSettingsArea"></div>
+      </div>
+
+      <!-- Save Settings -->
+      <button id="saveSettingsBtn" class="btn-primary mb-md" onclick="saveSettings()">
+        <span class="material-symbols-outlined" style="font-size:18px">save</span>
+        Save Settings
+      </button>
+
+      <!-- Export -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-sm">Data</p>
+        <button class="btn-secondary" onclick="exportCSV()">
+          <span class="material-symbols-outlined" style="font-size:16px">download</span>
+          Export Transactions CSV
+        </button>
+      </div>
+
+      <!-- Sign Out -->
+      <div class="glass-card p-lg mb-md">
+        <p class="sec-title mb-sm">Account</p>
+        <button class="btn-danger" onclick="doLogout()">
+          <span class="material-symbols-outlined" style="font-size:16px">logout</span>
+          Sign Out
+        </button>
+      </div>
+
+    </div><!-- /screen-settings -->
+
+  </main><!-- /app-main -->
+
+  <!-- ── Bottom Navigation ── -->
+  <nav id="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-view="dashboard" onclick="showView('dashboard')" title="Home">
+        <span class="material-symbols-outlined">home</span>
+      </button>
+      <button class="nav-btn" data-view="ledger" onclick="showView('ledger')" title="Ledger">
+        <span class="material-symbols-outlined">receipt_long</span>
+      </button>
+      <button class="nav-btn" data-view="analytics" onclick="showView('analytics')" title="Analytics">
+        <span class="material-symbols-outlined">bar_chart</span>
+      </button>
+      <button class="nav-btn" data-view="goals" onclick="showView('goals')" title="Goals">
+        <span class="material-symbols-outlined">flag</span>
+      </button>
+      <button class="nav-btn" data-view="tools" onclick="showView('tools')" title="Tools">
+        <span class="material-symbols-outlined">construction</span>
+      </button>
+      <button class="nav-btn" data-view="coach" onclick="showView('coach')" title="Coach">
+        <span class="material-symbols-outlined">psychology</span>
+      </button>
+      <button class="nav-btn" data-view="settings" onclick="showView('settings')" title="Settings">
+        <span class="material-symbols-outlined">settings</span>
+      </button>
+    </div>
+  </nav>
+
+</div><!-- /app-screen -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════════════ -->
+
+<!-- ── Log Income Modal ── -->
+<div id="modal-income" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-income')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Log Income</h3>
+      <button class="btn-icon" onclick="closeModal('modal-income')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Amount (TZS)</label>
+        <input id="incAmount" type="number" class="input-field" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="incCategory" class="input-field"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input id="incDescription" type="text" class="input-field" placeholder="Optional note" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Wallet</label>
+        <select id="incWallet" class="input-field"></select>
+      </div>
+      <div class="form-group" id="incBusinessSourceGroup" style="display:none">
+        <label class="form-label">Business Source</label>
+        <input id="incBusinessSource" type="text" class="input-field" placeholder="Which business?" />
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Date</label>
+        <input id="incDate" type="date" class="input-field" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-income')">Cancel</button>
+      <button id="incSaveBtn" class="btn-success" style="flex:1" onclick="saveIncome()">
+        <span class="material-symbols-outlined" style="font-size:16px">add</span>
+        Log Income
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Log Expense Modal ── -->
+<div id="modal-expense" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-expense')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Log Expense</h3>
+      <button class="btn-icon" onclick="closeModal('modal-expense')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Amount (TZS)</label>
+        <input id="expAmount" type="number" class="input-field" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="expCategory" class="input-field"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input id="expDescription" type="text" class="input-field" placeholder="Optional note" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Wallet</label>
+        <select id="expWallet" class="input-field"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Emotional Trigger <span class="c-muted">(optional)</span></label>
+        <select id="expTrigger" class="input-field">
+          <option value="">None</option>
+          <option>Stress</option>
+          <option>Boredom</option>
+          <option>Social pressure</option>
+          <option>Celebration</option>
+          <option>Impulse</option>
+          <option>Habit</option>
+          <option>Necessity</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="toggle-row">
+          <span class="t-small c-secondary">Joy Budget (guilt-free spend)</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="expIsJoy" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Date</label>
+        <input id="expDate" type="date" class="input-field" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-expense')">Cancel</button>
+      <button id="expSaveBtn" class="btn-danger" style="flex:1;background:var(--color-danger);color:#fff;border-radius:var(--radius-pill);font-family:var(--font-display);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:var(--space-md)" onclick="saveExpense()">
+        <span class="material-symbols-outlined" style="font-size:16px">remove</span>
+        Log Expense
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Opportunity Cost Modal ── -->
+<div id="modal-opp-cost" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-opp-cost')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">⚡ Wait — Opportunity Cost</h3>
+      <button class="btn-icon" onclick="closeModal('modal-opp-cost')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="oppCostText" class="t-body c-secondary" style="line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal('modal-opp-cost')">Rethink it</button>
+      <button class="btn-danger" style="flex:1;background:var(--color-danger);color:#fff;border-radius:var(--radius-pill);font-family:var(--font-body);font-size:15px;font-weight:700;padding:var(--space-md);cursor:pointer" id="oppCostConfirmBtn">Log anyway</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Goal Modal ── -->
+<div id="modal-goal" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-goal')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">New Goal</h3>
+      <button class="btn-icon" onclick="closeModal('modal-goal')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Goal Title</label>
+        <input id="goalTitle" type="text" class="input-field" placeholder="e.g. Emergency Fund" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Amount (TZS)</label>
+        <input id="goalTarget" type="number" class="input-field" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="goalCategory" class="input-field">
+          <option value="emergency">Emergency Fund</option>
+          <option value="debt">Debt Freedom</option>
+          <option value="investment">Investment</option>
+          <option value="milestone">Milestone</option>
+          <option value="freedom">Freedom</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Target Date <span class="c-muted">(optional)</span></label>
+        <input id="goalDate" type="date" class="input-field" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-goal')">Cancel</button>
+      <button id="goalSaveBtn" class="btn-primary" style="flex:1" onclick="saveGoal()">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Wallet Modal ── -->
+<div id="modal-wallet" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-wallet')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title" id="walletModalTitle">Add Wallet</h3>
+      <button class="btn-icon" onclick="closeModal('modal-wallet')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input id="walletName" type="text" class="input-field" placeholder="e.g. CRDB, M-Pesa, Cash" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="walletType" class="input-field">
+          <option value="bank">Bank Account</option>
+          <option value="mobile_money">Mobile Money</option>
+          <option value="cash">Cash</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Balance (TZS)</label>
+        <input id="walletBalance" type="number" class="input-field" placeholder="0" min="0" />
+      </div>
+      <input type="hidden" id="walletEditId" value="" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-wallet')">Cancel</button>
+      <button id="walletSaveBtn" class="btn-primary" style="flex:1" onclick="saveWallet()">Save Wallet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Debt Modal ── -->
+<div id="modal-debt" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-debt')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title" id="debtModalTitle">Add Debt</h3>
+      <button class="btn-icon" onclick="closeModal('modal-debt')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="debtType" class="input-field">
+          <option value="owe">I Owe (Debt)</option>
+          <option value="receivable">Owed to Me (Receivable)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Person / Creditor Name</label>
+        <input id="debtPerson" type="text" class="input-field" placeholder="Name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount (TZS)</label>
+        <input id="debtAmount" type="number" class="input-field" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input id="debtDescription" type="text" class="input-field" placeholder="Optional note" />
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Due Date <span class="c-muted">(optional)</span></label>
+        <input id="debtDueDate" type="date" class="input-field" />
+      </div>
+      <input type="hidden" id="debtEditId" value="" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-debt')">Cancel</button>
+      <button id="debtSaveBtn" class="btn-primary" style="flex:1" onclick="saveDebt()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Bill Modal ── -->
+<div id="modal-bill" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-bill')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title" id="billModalTitle">Add Bill</h3>
+      <button class="btn-icon" onclick="closeModal('modal-bill')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Bill Name</label>
+        <input id="billTitle" type="text" class="input-field" placeholder="e.g. Rent, Netflix, TANESCO" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount (TZS)</label>
+        <input id="billAmount" type="number" class="input-field" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Frequency</label>
+        <select id="billFrequency" class="input-field">
+          <option value="monthly">Monthly</option>
+          <option value="weekly">Weekly</option>
+          <option value="yearly">Yearly</option>
+          <option value="quarterly">Quarterly</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="billCategory" class="input-field">
+          <option value="utilities">Utilities</option>
+          <option value="rent">Rent / Housing</option>
+          <option value="insurance">Insurance</option>
+          <option value="subscription">Subscription</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Next Due Date</label>
+        <input id="billNextDue" type="date" class="input-field" />
+      </div>
+      <input type="hidden" id="billEditId" value="" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-bill')">Cancel</button>
+      <button id="billSaveBtn" class="btn-primary" style="flex:1" onclick="saveBill()">Save Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Transaction Modal ── -->
+<div id="modal-edit-tx" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-edit-tx')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Transaction</h3>
+      <button class="btn-icon" onclick="closeModal('modal-edit-tx')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Amount (TZS)</label>
+        <input id="editTxAmount" type="number" class="input-field" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input id="editTxCategory" type="text" class="input-field" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input id="editTxDescription" type="text" class="input-field" />
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Date</label>
+        <input id="editTxDate" type="date" class="input-field" />
+      </div>
+      <input type="hidden" id="editTxId" value="" />
+      <input type="hidden" id="editTxType" value="" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-edit-tx')">Cancel</button>
+      <button id="editTxSaveBtn" class="btn-primary" style="flex:1" onclick="updateTransaction()">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Freedom Number Modal ── -->
+<div id="modal-freedom-edit" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-freedom-edit')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Update Freedom Number</h3>
+      <button class="btn-icon" onclick="closeModal('modal-freedom-edit')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Freedom Number (TZS)</label>
+        <input id="editFreedomNum" type="number" class="input-field" placeholder="e.g. 500000000" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" style="flex:0 0 80px" onclick="closeModal('modal-freedom-edit')">Cancel</button>
+      <button id="editFreedomSaveBtn" class="btn-primary" style="flex:1" onclick="saveFreedomNumber()">Save</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── Set PIN Modal (Phase 16) ── -->
+<div id="modal-set-pin" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-set-pin')">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Set App Lock PIN</h3>
+      <button class="btn-icon" onclick="closeModal('modal-set-pin')">
+        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="modal-body text-center">
+      <p id="setPinSubtitle" class="t-small c-secondary mb-md">Choose a 4–6 digit PIN</p>
+      <div class="set-pin-display" id="setPinDisplay">
+        <div class="pin-dot" id="spd0"></div>
+        <div class="pin-dot" id="spd1"></div>
+        <div class="pin-dot" id="spd2"></div>
+        <div class="pin-dot" id="spd3"></div>
+        <div class="pin-dot" id="spd4" style="display:none"></div>
+        <div class="pin-dot" id="spd5" style="display:none"></div>
+      </div>
+      <div class="pin-pad" style="margin:var(--space-lg) auto 0;max-width:260px">
+        <button class="pin-key" onclick="setPinKeyPress('1')">1</button>
+        <button class="pin-key" onclick="setPinKeyPress('2')">2</button>
+        <button class="pin-key" onclick="setPinKeyPress('3')">3</button>
+        <button class="pin-key" onclick="setPinKeyPress('4')">4</button>
+        <button class="pin-key" onclick="setPinKeyPress('5')">5</button>
+        <button class="pin-key" onclick="setPinKeyPress('6')">6</button>
+        <button class="pin-key" onclick="setPinKeyPress('7')">7</button>
+        <button class="pin-key" onclick="setPinKeyPress('8')">8</button>
+        <button class="pin-key" onclick="setPinKeyPress('9')">9</button>
+        <div></div>
+        <button class="pin-key" onclick="setPinKeyPress('0')">0</button>
+        <button class="pin-key" onclick="setPinKeyPress('⌫')">⌫</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast"></div>
+
+
+<!-- ── Scripts ── -->
+<script>
+/* ── Modal helpers ── */
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) { m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 10); }
+}
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (!m) return;
+  m.classList.remove('open');
+  setTimeout(() => { m.style.display = 'none'; }, 280);
+}
+
+/* ── Onboarding nav ── */
+let _onbPersonality = 'strict';
+function selectPersonality(el) {
+  document.querySelectorAll('.personality-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  _onbPersonality = el.dataset.val;
+}
+function onboardNext(step) {
+  document.getElementById(`onboard-step-${step}`).classList.remove('active');
+  document.getElementById(`onboard-step-${step + 1}`).classList.add('active');
+  document.getElementById(`onb-dot-${step}`).classList.remove('active');
+  document.getElementById(`onb-dot-${step + 1}`).classList.add('active');
+  document.getElementById('onboardStepLabel').textContent = `Step ${step + 1} of 5`;
+  if (step + 1 === 5) calcFreedomNumber();
+}
+function onboardBack(step) {
+  document.getElementById(`onboard-step-${step}`).classList.remove('active');
+  document.getElementById(`onboard-step-${step - 1}`).classList.add('active');
+  document.getElementById(`onb-dot-${step}`).classList.remove('active');
+  document.getElementById(`onb-dot-${step - 1}`).classList.add('active');
+  document.getElementById('onboardStepLabel').textContent = `Step ${step - 1} of 5`;
+}
+function switchFnMode(mode) {
+  document.getElementById('fn-direct').style.display = mode === 'direct' ? '' : 'none';
+  document.getElementById('fn-calc').style.display   = mode === 'calc'   ? '' : 'none';
+  document.getElementById('fnDirectBtn').classList.toggle('active', mode === 'direct');
+  document.getElementById('fnCalcBtn').classList.toggle('active',   mode === 'calc');
+}
+function calcFreedomNumber() {
+  const desired = parseFloat(document.getElementById('fnDesiredExp')?.value) || 0;
+  const rate    = parseFloat(document.getElementById('fnReturnRate')?.value) || 12;
+  if (!desired) return;
+  const annualExpense = desired * 12;
+  const fn = (annualExpense / (rate / 100));
+  const el = document.getElementById('fnResult');
+  if (el) { el.style.display = ''; }
+  const amt = document.getElementById('fnResultAmt');
+  if (amt) amt.textContent = Math.round(fn).toLocaleString('en-US') + ' TZS';
+  const note = document.getElementById('fnResultNote');
+  if (note) note.textContent = `Based on ${rate}% annual return, ${desired.toLocaleString('en-US')} TZS/mo desired lifestyle`;
+}
+
+/* ── Tool switching ── */
+function showTool(name) {
+  document.getElementById('toolsGrid').style.display = 'none';
+  document.querySelectorAll('.tool-panel').forEach(p => p.style.display = 'none');
+  const panel = document.getElementById(`tool-${name}`);
+  if (panel) { panel.style.display = ''; renderTool(name); }
+}
+function backToTools() {
+  document.querySelectorAll('.tool-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('toolsGrid').style.display = '';
+}
+
+/* ── Placeholder stubs (replaced in later phases) ── */
+function filterLedger(f, el) {
+  document.querySelectorAll('#ledgerTabs .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderLedger(f);
+}
+function setAnalyticsPeriod(p, el) {
+  document.querySelectorAll('#analyticsTabs .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function coachQuickPrompt(msg) {
+  const input = document.getElementById('coachInput');
+  if (input) { input.value = msg; sendCoachMessage(); }
+}
+function exportCSV() { showToast('Export coming in Phase 11', 'default'); }
+function saveFreedomNumber() {
+  const val = parseFloat(document.getElementById('editFreedomNum').value);
+  if (!val) return showToast('Enter a valid amount', 'error');
+  store.profile.freedom_number = val;
+  closeModal('modal-freedom-edit');
+  renderGoals();
+  showToast('Freedom Number updated', 'success');
+}
+function toggleBusinessOwner() {}
+function saveSettings() { showToast('Settings — Phase 11', 'default'); }
+function renderTool(name) {}
+function saveIncome() { showToast('Income logging — Phase 7', 'default'); }
+function saveExpense() { showToast('Expense logging — Phase 7', 'default'); }
+function saveGoal() { showToast('Goals — Phase 9', 'default'); }
+function saveWallet() { showToast('Wallets — Phase 10', 'default'); }
+function saveDebt() { showToast('Debts — Phase 10', 'default'); }
+function saveBill() { showToast('Bills — Phase 10', 'default'); }
+function saveReflection() { showToast('Reflections — Phase 8', 'default'); }
+function sendCoachMessage() { showToast('AI Coach — Phase 12', 'default'); }
+function updateTransaction() { closeModal('modal-edit-tx'); }
+function renderGoals() {}
+function renderLedger() {}
+/* finishOnboarding() implemented in auth.js */
+</script>
+
+<!-- ── Boot ── -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    /* Register service worker for PWA + offline */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(() => console.log('SW registered'))
+        .catch(e => console.warn('SW registration failed:', e));
+    }
+    init();
+  });
+</script>
+</body>
+</html>

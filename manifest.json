@@ -1,0 +1,38 @@
+{
+  "name": "Financial Freedom",
+  "short_name": "Financial Freedom",
+  "description": "Build wealth with intention. Track every shilling. Own your future.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B071E",
+  "theme_color": "#0B071E",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "assets/img/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["finance", "productivity"],
+  "lang": "en",
+  "shortcuts": [
+    {
+      "name": "Log Income",
+      "short_name": "Income",
+      "description": "Quickly log income",
+      "url": "/?action=log-income",
+      "icons": [{ "src": "assets/img/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Log Expense",
+      "short_name": "Expense",
+      "description": "Quickly log an expense",
+      "url": "/?action=log-expense",
+      "icons": [{ "src": "assets/img/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "View your net worth and progress",
+      "url": "/?action=dashboard",
+      "icons": [{ "src": "assets/img/logo.png", "sizes": "192x192" }]
+    }
+  ]
+}
